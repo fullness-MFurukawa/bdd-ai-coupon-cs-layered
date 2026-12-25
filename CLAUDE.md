@@ -97,6 +97,7 @@ tests/
 ├── BDD.AI.Coupons.Acceptance.Specs/       受け入れテスト
 │   ├── Features/                          受け入れテストの .feature（coupon.feature）
 │   ├── Steps/                             ステップ定義
+│   ├── Hooks/                             フック
 │   └── reqnroll.json                      Reqnroll の設定
 ├── BDD.AI.Coupons.Domain.Specs/           ドメイン層の単体テスト
 │   ├── Features/                          ドメイン層の単体テストの .feature

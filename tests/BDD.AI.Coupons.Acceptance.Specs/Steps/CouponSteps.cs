@@ -1,4 +1,5 @@
 using System.Globalization;
+using BDD.AI.Coupons.Domain.Factories;
 using BDD.AI.Coupons.Domain.Models;
 using BDD.AI.Coupons.Domain.Services;
 using Reqnroll;
@@ -17,13 +18,15 @@ public class CouponSteps
 
     private readonly DiscountCalculationService _discountCalculationService;
 
-    private CouponCode _couponCode = null!;
+    private readonly ICouponFactory _couponFactory;
 
-    private Money _minimumPurchaseAmount = null!;
+    private string _couponCode = null!;
 
-    private Money _maximumDiscountAmount = null!;
+    private long _minimumPurchaseAmount;
 
-    private ExpirationDate _expirationDate = null!;
+    private long _maximumDiscountAmount;
+
+    private DateOnly _expirationDate;
 
     private DateTime _now;
 
@@ -47,9 +50,11 @@ public class CouponSteps
     /// クーポンによる割引の適用のステップ定義を生成する
     /// </summary>
     /// <param name="discountCalculationService">割引計算サービス</param>
-    public CouponSteps(DiscountCalculationService discountCalculationService)
+    /// <param name="couponFactory">クーポンのファクトリ</param>
+    public CouponSteps(DiscountCalculationService discountCalculationService, ICouponFactory couponFactory)
     {
         _discountCalculationService = discountCalculationService;
+        _couponFactory = couponFactory;
     }
 
     /// <summary>
@@ -59,7 +64,7 @@ public class CouponSteps
     [Given("クーポン {string} が存在する")]
     public void CouponExists(string couponCode)
     {
-        _couponCode = new CouponCode(couponCode);
+        _couponCode = couponCode;
     }
 
     /// <summary>
@@ -70,7 +75,7 @@ public class CouponSteps
     [Given("クーポン {string} の最低購入金額は {int} 円である")]
     public void CouponHasMinimumPurchaseAmount(string couponCode, int minimumPurchaseAmount)
     {
-        _minimumPurchaseAmount = new Money(minimumPurchaseAmount);
+        _minimumPurchaseAmount = minimumPurchaseAmount;
     }
 
     /// <summary>
@@ -81,7 +86,7 @@ public class CouponSteps
     [Given("クーポン {string} の割引上限額は {int} 円である")]
     public void CouponHasMaximumDiscountAmount(string couponCode, int maximumDiscountAmount)
     {
-        _maximumDiscountAmount = new Money(maximumDiscountAmount);
+        _maximumDiscountAmount = maximumDiscountAmount;
     }
 
     /// <summary>
@@ -92,8 +97,7 @@ public class CouponSteps
     [Given("クーポン {string} の有効期限は {string} である")]
     public void CouponExpiresOn(string couponCode, string expirationDate)
     {
-        _expirationDate = new ExpirationDate(
-            DateOnly.ParseExact(expirationDate, DateFormat, CultureInfo.InvariantCulture));
+        _expirationDate = DateOnly.ParseExact(expirationDate, DateFormat, CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -318,7 +322,11 @@ public class CouponSteps
     // 前提の中でクーポンの適用やポイントの利用を行うシナリオがあるため、最初に必要になった時点で生成する。
     private Coupon GetCoupon()
     {
-        return _coupon ??= new Coupon(_couponCode, _minimumPurchaseAmount, _maximumDiscountAmount, _expirationDate);
+        return _coupon ??= _couponFactory.Create(
+            _couponCode,
+            _minimumPurchaseAmount,
+            _maximumDiscountAmount,
+            _expirationDate);
     }
 
     private Cart GetCart()

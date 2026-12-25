@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/BDD.AI.Coupons.Domain/BDD.AI.Coupons.Domain.csproj" />
+    <Project Path="src/BDD.AI.Coupons.Shared/BDD.AI.Coupons.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BDD.AI.Coupons.Acceptance.Specs/BDD.AI.Coupons.Acceptance.Specs.csproj" />

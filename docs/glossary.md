@@ -66,6 +66,15 @@
 | 適用の成功 | メソッド | `CouponApplicationResult` | `Success(DiscountRate, Money, Money, bool, bool)` | 静的ファクトリ。引数の名前は `appliedDiscountRate`、`discountAmount`、`paymentAmount`、`maximumDiscountApplied`、`pointUsageCancelled`。 |
 | ポイントの利用結果 | 値オブジェクト | `PointUsageResult` | `Successful`、`ErrorMessage`、`Success()`、`Failure(string)` | 成否とエラーメッセージ（成功時は `null`）。`Failure` の引数の名前は `errorMessage`。 |
 | 併用不可のエラーメッセージ | 文言 | `DiscountCalculationService` | | 「クーポンとポイントは併用できません」。 |
+| クーポンのリポジトリ | リポジトリ | `ICouponRepository` | | クーポンを保存および取得する。インターフェースのみをドメイン層に定義する。 |
+| クーポンを保存する | メソッド | `ICouponRepository` | `SaveAsync(Coupon)` | 戻り値は `Task`。引数の名前は `coupon`。クーポンの現在の状態を保存する。同じ券種コードのクーポンが保存済みの場合は、渡されたクーポンで置き換える。これは業務上の判断ではなく、クーポンの同一性が券種コードで決まることに基づく、リポジトリの設計上の取り決めである。 |
+| 券種コードでクーポンを取得する | メソッド | `ICouponRepository` | `FindByCouponCodeAsync(CouponCode)` | 戻り値は `Task<Coupon?>`。該当するクーポンが無い場合は `null` を返す。引数の名前は `couponCode`。 |
+| クーポンのファクトリ | ファクトリ | `ICouponFactory` | | クーポンを構築する。インターフェースと実装クラスの両方をドメイン層に定義する。 |
+| クーポンのファクトリの実装 | ファクトリ | `CouponFactory` | | `ICouponFactory` を実装する。 |
+| クーポンを構築する | メソッド | `ICouponFactory` | `Create(string, long, long, DateOnly)` | 戻り値は `Coupon`。値オブジェクトを生成し、クーポンを構築する。引数は券種コードの値、最低購入金額の値、割引上限額の値、有効期限の日付。引数の名前は `couponCode`、`minimumPurchaseAmount`、`maximumDiscountAmount`、`expirationDate`。負の金額は `Money` の制約により `DomainException` となる。 |
+| アダプタ | アダプタ | `IAdapter<TDomain, TDto>` | | ドメインオブジェクトと他層の DTO を相互に変換する。インターフェースのみを共有のプロジェクトに定義する。型引数は、`TDomain` がドメインオブジェクト、`TDto` が DTO。 |
+| ドメインオブジェクトを DTO に変換する | メソッド | `IAdapter<TDomain, TDto>` | `ToDto(TDomain)` | 戻り値は `TDto`。引数の名前は `domain`。 |
+| DTO をドメインオブジェクトに変換する | メソッド | `IAdapter<TDomain, TDto>` | `ToDomain(TDto)` | 戻り値は `TDomain`。引数の名前は `dto`。実装クラスは、ファクトリを呼び出して集約を構築する。 |
 
 ## ステップ定義
 
@@ -111,6 +120,7 @@
 
 `.feature` で「かつ」と記述されたステップは、直前のステップと同じ種別（`[Given]` または `[Then]`）で
 定義します。金額は `{int}` で受け取り、`int` の引数とします。`Money` への変換はステップ定義の中で行います。
+ただし、クーポンの最低購入金額と割引上限額は、ファクトリが `Money` に変換します。
 
 ### ステップ定義が保持する状態
 
@@ -125,10 +135,10 @@
 
 | 用語 | フィールド | 型 | 設定するステップ |
 |---|---|---|---|
-| 券種コード | `_couponCode` | `CouponCode` | クーポン {string} が存在する |
-| 最低購入金額 | `_minimumPurchaseAmount` | `Money` | クーポン {string} の最低購入金額は {int} 円である |
-| 割引上限額 | `_maximumDiscountAmount` | `Money` | クーポン {string} の割引上限額は {int} 円である |
-| 有効期限 | `_expirationDate` | `ExpirationDate` | クーポン {string} の有効期限は {string} である |
+| 券種コード | `_couponCode` | `string` | クーポン {string} が存在する |
+| 最低購入金額 | `_minimumPurchaseAmount` | `long` | クーポン {string} の最低購入金額は {int} 円である |
+| 割引上限額 | `_maximumDiscountAmount` | `long` | クーポン {string} の割引上限額は {int} 円である |
+| 有効期限 | `_expirationDate` | `DateOnly` | クーポン {string} の有効期限は {string} である |
 | 現在日時 | `_now` | `DateTime` | 現在日時は {string} である |
 | 会員ランク | `_membershipRank` | `MembershipRank` | 会員ランクは {string} である |
 | 購入金額 | `_totalAmount` | `Money` | カートの購入金額は {int} 円である |
@@ -139,6 +149,7 @@
 | ポイントの利用結果 | `_pointUsageResult` | `PointUsageResult` | ポイントを {int} ポイント利用する |
 | エラーメッセージ | `_errorMessage` | `string?` | クーポン {string} を適用する、ポイントを {int} ポイント利用する など、直前の操作 |
 | 割引計算 | `_discountCalculationService` | `DiscountCalculationService` | （Reqnroll のコンテキスト注入によりコンストラクタで受け取る） |
+| クーポンのファクトリ | `_couponFactory` | `ICouponFactory` | （Reqnroll のコンテキスト注入によりコンストラクタで受け取る） |
 
 `.feature` の文字列から日付と日時への変換はステップ定義で行います。書式は、日付が `yyyy-MM-dd`、
 日時が `yyyy-MM-dd HH:mm:ss` です。
@@ -146,6 +157,21 @@
 「割引額の端数は切り捨てる」は、切り捨てがドメインの固定の規則であるため何もしません
 （`docs/decisions.md` の 7）。「ポイントを利用しない」は、生成した買い物かごがポイントを利用していない
 状態であるため何もしません。
+
+### フック
+
+フックは、テストプロジェクトの `BDD.AI.Coupons.Acceptance.Specs.Hooks` 名前空間に記述します。
+
+| 日本語の名称 | 分類 | クラス | メソッド | 備考 |
+|---|---|---|---|---|
+| 依存関係の登録のフック | フック | `DependencyRegistrationHooks` | | ステップ定義がインターフェースで受け取るものについて、実装クラスとの対応を登録する。 |
+| インターフェースと実装クラスの対応を登録する | メソッド | `DependencyRegistrationHooks` | `RegisterDependencies()` | `[BeforeScenario]` を付け、シナリオごとに実行する。 |
+
+`RegisterDependencies` が登録している対応は、次のとおりです。対応を追加するたびに、この表も更新します。
+
+| 用語 | インターフェース | 実装クラス |
+|---|---|---|
+| クーポンのファクトリ | `ICouponFactory` | `CouponFactory` |
 
 ## 補足
 
