@@ -5,5 +5,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BDD.AI.Coupons.Acceptance.Specs/BDD.AI.Coupons.Acceptance.Specs.csproj" />
+    <Project Path="tests/BDD.AI.Coupons.Domain.Specs/BDD.AI.Coupons.Domain.Specs.csproj" />
   </Folder>
 </Solution>

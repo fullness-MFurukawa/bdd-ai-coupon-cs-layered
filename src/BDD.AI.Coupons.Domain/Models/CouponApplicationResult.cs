@@ -48,18 +48,19 @@ public record CouponApplicationResult(
 
     /// <summary>
     /// 適用の失敗。
-    /// 割引されないため、割引額は 0 円、支払金額は購入金額のままとなる。
+    /// 割引されないため、割引額は 0 円となる。支払金額は、利用者に2通りの金額を示さないよう、
+    /// 買い物かごの支払金額とする。
     /// </summary>
     /// <param name="errorMessage">エラーメッセージ</param>
-    /// <param name="totalAmount">購入金額</param>
+    /// <param name="paymentAmount">買い物かごの支払金額</param>
     /// <returns>失敗を表す適用結果</returns>
-    public static CouponApplicationResult Failure(string errorMessage, Money totalAmount)
+    public static CouponApplicationResult Failure(string errorMessage, Money paymentAmount)
     {
         return new CouponApplicationResult(
             false,
             errorMessage,
             new Money(0),
-            totalAmount,
+            paymentAmount,
             new DiscountRate(0),
             false,
             false);

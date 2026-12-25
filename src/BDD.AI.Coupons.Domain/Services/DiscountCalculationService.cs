@@ -29,7 +29,7 @@ public class DiscountCalculationService
     {
         if (!coupon.IsValidOn(now))
         {
-            return CouponApplicationResult.Failure(ExpiredMessage, cart.TotalAmount);
+            return CouponApplicationResult.Failure(ExpiredMessage, cart.PaymentAmount);
         }
 
         if (!coupon.IsSatisfiedBy(cart.TotalAmount))
@@ -38,7 +38,7 @@ public class DiscountCalculationService
                 CultureInfo.InvariantCulture,
                 MinimumPurchaseAmountNotMetMessageFormat,
                 coupon.MinimumPurchaseAmount.Amount.ToString("N0", CultureInfo.InvariantCulture));
-            return CouponApplicationResult.Failure(errorMessage, cart.TotalAmount);
+            return CouponApplicationResult.Failure(errorMessage, cart.PaymentAmount);
         }
 
         var discountRate = cart.MembershipRank.DiscountRate;

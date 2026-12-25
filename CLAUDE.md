@@ -102,6 +102,7 @@ tests/
 ├── BDD.AI.Coupons.Domain.Specs/           ドメイン層の単体テスト
 │   ├── Features/                          ドメイン層の単体テストの .feature
 │   ├── Steps/                             ステップ定義
+│   ├── Hooks/                             フック
 │   └── reqnroll.json                      Reqnroll の設定
 └── Shared/
     └── Tracing/                           ステップごとの結果を出力するトレーサー（Reqnroll のプラグイン）

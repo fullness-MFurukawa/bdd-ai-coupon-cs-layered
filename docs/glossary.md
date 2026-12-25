@@ -16,8 +16,8 @@
 | クーポン | エンティティ | `Coupon` | | 識別子は券種コード。 |
 | 買い物かご | エンティティ | `Cart` |  |
 | 割引計算 | ドメインサービス | `DiscountCalculationService` |  |
-| クーポンを適用する | メソッド | `DiscountCalculationService` | `Apply(Coupon, Cart, DateTime)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す。判定は有効期限、最低購入金額の順に行い、両方を満たさない場合は有効期限切れのメッセージを返す。適用できない場合は `CouponApplicationResult.Failure` を返し、買い物かごを変更しない。適用できる場合は `CalculateDiscount` で割引額を計算し、`Cart.ApplyCoupon` で買い物かごに適用して `CouponApplicationResult.Success` を返す。 |
-| クーポンが使えるか | メソッド | `DiscountCalculationService` | `CanApply(Coupon, Cart, DateTime)` | 戻り値は `bool`、引数の名前は `coupon`、`cart`、`now`。 |
+| クーポンを適用する | メソッド | `DiscountCalculationService` | `Apply(Coupon, Cart, DateTime)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す。判定は有効期限、最低購入金額の順に行い、両方を満たさない場合は有効期限切れのメッセージを返す。適用できない場合は `CouponApplicationResult.Failure` を返し、買い物かごを変更しない。このとき、適用結果の支払金額は買い物かごの支払金額とする（`docs/decisions.md` の 13）。適用できる場合は `CalculateDiscount` で割引額を計算し、`Cart.ApplyCoupon` で買い物かごに適用して `CouponApplicationResult.Success` を返す。 |
+| クーポンが使えるか | メソッド | `DiscountCalculationService` | `CanApply(Coupon, Cart, DateTime)` | 戻り値は `bool`、引数の名前は `coupon`、`cart`、`now`。有効期限内であり、かつ最低購入金額を満たす場合だけ `true` を返す。 |
 | 業務ルール違反 | 例外 | `DomainException` | `DomainException(string)`、`DomainException(string, Exception)` | `Exception` を継承、値オブジェクトやエンティティの制約に反する値を渡された場合にスローする。原因となる例外をラップする場合は第2のコンストラクタを使用する。 |
 | 券種コード | 属性 | `Coupon` | `CouponCode` | 型は `CouponCode`。 |
 | 最低購入金額 | 属性 | `Coupon` | `MinimumPurchaseAmount` | 型は `Money`。 |
@@ -38,7 +38,7 @@
 | 最低購入金額を満たすか | メソッド | `Coupon` | `IsSatisfiedBy(Money)` | 引数は購入金額。購入金額が最低購入金額以上であれば `true`。引数の名前は `totalAmount`。 |
 | クーポンが有効期限内か | メソッド | `Coupon` | `IsValidOn(DateTime)` | 引数の日時を日付に変換し、`ExpirationDate.IsValidOn` に委譲する。引数の名前は `now`。 |
 | 同一のクーポンか | メソッド | `Coupon` | `Equals`、`GetHashCode` | 券種コードが等しければ同一とみなす（備考「識別子は券種コード」をコードで表す）。 |
-| 適用の失敗 | メソッド | `CouponApplicationResult` | `Failure(string, Money)` | 静的ファクトリ。引数はエラーメッセージと購入金額。成否は `false`、割引額は 0 円、支払金額は購入金額とする。引数の名前は `errorMessage`、`totalAmount`。 |
+| 適用の失敗 | メソッド | `CouponApplicationResult` | `Failure(string, Money)` | 静的ファクトリ。引数はエラーメッセージと買い物かごの支払金額。成否は `false`、割引額は 0 円、支払金額は買い物かごの支払金額（購入金額からポイントによる値引き額を差し引いた金額）とする（`docs/decisions.md` の 13）。引数の名前は `errorMessage`、`paymentAmount`。 |
 | 最低購入金額未満のエラーメッセージ | 文言 | `DiscountCalculationService` | | 「{最低購入金額} 円以上のお買い上げでご利用いただけます」。金額は最低購入金額から生成し、3桁ごとにカンマで区切る。桁区切りは `CultureInfo.InvariantCulture` を指定して生成する。 |
 | 有効期限切れのエラーメッセージ | 文言 | `DiscountCalculationService` | | 「このクーポンは有効期限が切れています」。 |
 | 割引率 | 値オブジェクト | `DiscountRate` | `Percent` | パーセント単位。型は `int`。0〜100 以外は `DomainException`。 |
@@ -158,9 +158,67 @@
 （`docs/decisions.md` の 7）。「ポイントを利用しない」は、生成した買い物かごがポイントを利用していない
 状態であるため何もしません。
 
+### ドメイン層の単体テストのステップ定義
+
+ドメイン層の単体テストのステップ定義は、`BDD.AI.Coupons.Domain.Specs.Steps` 名前空間の `DomainSteps` クラスに
+記述します。受け入れテストと同じステップ文には、上記の表と同じメソッド名を使用します。
+次の表は、ドメイン層の単体テストだけで使用するステップ文です。
+
+| 種別 | ステップ文 | メソッド名 |
+|---|---|---|
+| ならば | 業務ルール違反となる | `DomainExceptionIsThrown` |
+| もし | 券種コード {string}、最低購入金額 {int} 円、割引上限額 {int} 円、有効期限 {string} のクーポンを構築する | `CreateCoupon` |
+| ならば | 券種コードは {string} である | `CouponCodeIs` |
+| ならば | 最低購入金額は {int} 円である | `MinimumPurchaseAmountIs` |
+| ならば | 割引上限額は {int} 円である | `MaximumDiscountAmountIs` |
+| ならば | 有効期限は {string} である | `ExpirationDateIs` |
+| もし | {int} 円の金額を生成する | `CreateMoney` |
+| もし | {int} 円から {int} 円を減算する | `SubtractMoney` |
+| ならば | 金額は {int} 円である | `AmountIs` |
+| もし | {int} パーセントの割引率を生成する | `CreateDiscountRate` |
+| ならば | 割引率は {int} パーセントである | `DiscountRateIs` |
+| もし | 名称 {string} から会員ランクを得る | `GetMembershipRank` |
+| もし | {int} ポイントのポイント数を生成する | `CreatePoints` |
+| ならば | ポイント数は {int} ポイントである | `PointsIs` |
+| もし | {int} ポイントを {int} 円とする換算を生成する | `CreatePointRate` |
+| ならば | 換算は {int} ポイントを {int} 円とする | `CreatedPointRateIs` |
+| もし | {int} ポイントを金額に換算する | `ConvertPointsToMoney` |
+| ならば | 換算した金額は {int} 円である | `ConvertedAmountIs` |
+| 前提 | 券種コード {string}、最低購入金額 {int} 円、割引上限額 {int} 円、有効期限 {string} のクーポンがある | `CouponWithAttributesExists` |
+| もし | 券種コード {string}、最低購入金額 {int} 円、割引上限額 {int} 円、有効期限 {string} のクーポンと比較する | `CompareWithCoupon` |
+| ならば | 同一のクーポンである | `CouponsAreSame` |
+| ならば | 異なるクーポンである | `CouponsAreDifferent` |
+| もし | 支払金額を求める | `CalculatePaymentAmount` |
+| ならば | 割引上限は適用されない | `MaximumDiscountIsNotApplied` |
+| ならば | 適用結果の支払金額は {int} 円である | `ResultPaymentAmountIs` |
+| もし | クーポン {string} が使えるかを判定する | `CheckCouponCanBeApplied` |
+| ならば | クーポンは使える | `CouponCanBeApplied` |
+| ならば | クーポンは使えない | `CouponCannotBeApplied` |
+| 前提 | 既定のカルチャは {string} である | `DefaultCultureIs` |
+
+「クーポン {string} を解除する」「ポイントを {int} ポイント利用する」は、受け入れテストでは割引計算を
+呼び出しますが、ドメイン層の単体テストでは買い物かごを直接呼び出します。買い物かごの制約を確認するためです。
+
+「既定のカルチャは {string} である」は、`CultureInfo.CurrentCulture` を変更します。テストは並列に実行されるため、
+プロセス全体に影響する `CultureInfo.DefaultThreadCurrentCulture` は変更しません。変更したカルチャは、
+シナリオの終了時に `DomainSteps` の `Dispose` で元に戻します。
+
+次の表は、`DomainSteps` だけが保持する状態です。
+
+| 用語 | フィールド | 型 | 設定するステップ |
+|---|---|---|---|
+| 業務ルール違反 | `_domainException` | `DomainException?` | 例外を期待する結果とするシナリオの操作のステップ |
+| 金額 | `_money` | `Money?` | {int} 円の金額を生成する、{int} 円から {int} 円を減算する、{int} ポイントを金額に換算する、支払金額を求める |
+| 割引率 | `_discountRate` | `DiscountRate?` | {int} パーセントの割引率を生成する |
+| ポイント数 | `_points` | `Points?` | {int} ポイントのポイント数を生成する |
+| クーポンが使えるか | `_canApply` | `bool?` | クーポン {string} が使えるかを判定する |
+| 変更前の既定のカルチャ | `_originalCulture` | `CultureInfo?` | 既定のカルチャは {string} である |
+| 比較するクーポン | `_comparedCoupon` | `Coupon?` | 券種コード {string}、… のクーポンと比較する |
+
 ### フック
 
-フックは、テストプロジェクトの `BDD.AI.Coupons.Acceptance.Specs.Hooks` 名前空間に記述します。
+フックは、受け入れテストでは `BDD.AI.Coupons.Acceptance.Specs.Hooks`、ドメイン層の単体テストでは
+`BDD.AI.Coupons.Domain.Specs.Hooks` の名前空間に記述します。どちらにも、次の同じ内容のフックを作成します。
 
 | 日本語の名称 | 分類 | クラス | メソッド | 備考 |
 |---|---|---|---|---|
