@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BDD.AI.Coupons.Domain/BDD.AI.Coupons.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BDD.AI.Coupons.Acceptance.Specs/BDD.AI.Coupons.Acceptance.Specs.csproj" />
+  </Folder>
+</Solution>
