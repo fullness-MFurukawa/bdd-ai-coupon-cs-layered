@@ -22,7 +22,7 @@ public class DependencyRegistrationHooks
     }
 
     /// <summary>
-    /// インターフェースと実装クラスの対応を登録する
+    /// インターフェイスと実装クラスの対応を登録する
     /// </summary>
     [BeforeScenario]
     public void RegisterDependencies()

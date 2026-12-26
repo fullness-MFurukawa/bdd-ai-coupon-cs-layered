@@ -29,6 +29,7 @@ public class DiscountCalculationService
     {
         if (!coupon.IsValidOn(now))
         {
+            // 適用結果と買い物かごの支払金額が異なると、利用者に2通りの金額を示すことになるため（判断13）。
             return CouponApplicationResult.Failure(ExpiredMessage, cart.PaymentAmount);
         }
 
@@ -38,6 +39,7 @@ public class DiscountCalculationService
                 CultureInfo.InvariantCulture,
                 MinimumPurchaseAmountNotMetMessageFormat,
                 coupon.MinimumPurchaseAmount.Amount.ToString("N0", CultureInfo.InvariantCulture));
+            // 適用結果と買い物かごの支払金額が異なると、利用者に2通りの金額を示すことになるため（判断13）。
             return CouponApplicationResult.Failure(errorMessage, cart.PaymentAmount);
         }
 

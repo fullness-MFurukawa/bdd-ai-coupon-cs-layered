@@ -34,7 +34,7 @@ C# と Reqnroll で実行します。
 ### 設計は設計の規約に従う
 
 層の構成、各層に配置するクラスの役割、プロジェクトと名前空間の構成は `docs/architecture.md` に
-記述しています。クラス、インターフェース、プロジェクトを作成または変更する前に、必ず同ファイルを
+記述しています。クラス、インターフェイス、プロジェクトを作成または変更する前に、必ず同ファイルを
 参照してください。同ファイルに記述の無い設計上の判断が必要になった場合は、案を提示して確認を得てください。
 
 ### テストはテストの規約に従う
@@ -89,10 +89,10 @@ src/
 ├── BDD.AI.Coupons.Domain/                 ドメイン層
 │   ├── Models/                            値オブジェクト・エンティティ
 │   ├── Services/                          ドメインサービス
-│   ├── Repositories/                      リポジトリのインターフェース
-│   ├── Factories/                         ファクトリのインターフェースと実装クラス
+│   ├── Repositories/                      リポジトリインターフェイス
+│   ├── Factories/                         ファクトリのインターフェイスと実装クラス
 │   └── Exceptions/                        DomainException
-└── BDD.AI.Coupons.Shared/                 アダプタのインターフェース
+└── BDD.AI.Coupons.Shared/                 アダプタインターフェイス
 tests/
 ├── BDD.AI.Coupons.Acceptance.Specs/       受け入れテスト
 │   ├── Features/                          受け入れテストの .feature（coupon.feature）
