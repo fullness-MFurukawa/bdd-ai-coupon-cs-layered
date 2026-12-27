@@ -1,7 +1,7 @@
 # 対訳表
 
-ユビキタス言語（日本語）と、C# の実装名の対応を定めます。クラス名・プロパティ名・メソッド名は、
-この表に従って記述します。表に無い用語が必要になった場合は、名前を定める前に確認してください。
+ユビキタス言語（日本語）と、C# の実装名の対応を定義します。クラス名・プロパティ名・メソッド名は、
+この表に従って記述します。表に無い用語が必要になった場合は、名前を決定する前に確認してください。
 
 対象は、`tests/BDD.AI.Coupons.Acceptance.Specs/Features/coupon.feature` のすべてのシナリオに必要な範囲です。
 シナリオを追加するたびに、この表も更新します。
@@ -72,7 +72,7 @@
 | クーポンのファクトリ | ファクトリ | `ICouponFactory` | | クーポンを構築する。インターフェイスと実装クラスの両方をドメイン層に定義する。 |
 | クーポンのファクトリの実装 | ファクトリ | `CouponFactory` | | `ICouponFactory` を実装する。 |
 | クーポンを構築する | メソッド | `ICouponFactory` | `Create(string, long, long, DateOnly)` | 戻り値は `Coupon`。値オブジェクトを生成し、クーポンを構築する。引数は券種コードの値、最低購入金額の値、割引上限額の値、有効期限の日付。引数の名前は `couponCode`、`minimumPurchaseAmount`、`maximumDiscountAmount`、`expirationDate`。負の金額は `Money` の制約により `DomainException` となる。 |
-| アダプタ | アダプタ | `IAdapter<TDomain, TDto>` | | ドメインオブジェクトと他層の DTO を相互に変換する。インターフェイスのみを共有のプロジェクトに定義する。型引数は、`TDomain` がドメインオブジェクト、`TDto` が DTO。 |
+| アダプタ | アダプタ | `IAdapter<TDomain, TDto>` | | ドメインオブジェクトと他層の DTO を相互に変換する。インターフェイスのみを共有プロジェクトに定義する。型引数は、`TDomain` がドメインオブジェクト、`TDto` が DTO。 |
 | ドメインオブジェクトを DTO に変換する | メソッド | `IAdapter<TDomain, TDto>` | `ToDto(TDomain)` | 戻り値は `TDto`。引数の名前は `domain`。 |
 | DTO をドメインオブジェクトに変換する | メソッド | `IAdapter<TDomain, TDto>` | `ToDomain(TDto)` | 戻り値は `TDomain`。引数の名前は `dto`。実装クラスは、ファクトリを呼び出して集約を構築する。 |
 
@@ -207,7 +207,7 @@
 
 | 用語 | フィールド | 型 | 設定するステップ |
 |---|---|---|---|
-| 業務ルール違反 | `_domainException` | `DomainException?` | 例外を期待する結果とするシナリオの操作のステップ |
+| 業務ルール違反 | `_domainException` | `DomainException?` | 例外を期待結果とするシナリオの操作のステップ |
 | 金額 | `_money` | `Money?` | {int} 円の金額を生成する、{int} 円から {int} 円を減算する、{int} ポイントを金額に換算する、支払金額を求める |
 | 割引率 | `_discountRate` | `DiscountRate?` | {int} パーセントの割引率を生成する |
 | ポイント数 | `_points` | `Points?` | {int} ポイントのポイント数を生成する |
