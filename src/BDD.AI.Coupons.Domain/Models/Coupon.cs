@@ -49,7 +49,7 @@ public class Coupon
 
     /// <summary>
     /// クーポンが有効期限内か。
-    /// 有効期限は日単位で定められているため、時刻は判定に用いない。
+    /// 有効期限は日単位で設定されているため、時刻は判定に用いない。
     /// </summary>
     /// <param name="now">現在日時</param>
     /// <returns>現在日時の日付が有効期限内であれば true</returns>
